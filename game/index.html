@@ -28,7 +28,7 @@
 <body>
 <h1>🐱 小鱼干大逃亡</h1>
 <div class="sub">带奶油猫穿过迷宫，吃光小鱼干，躲开巡逻的扫地机器人！</div>
-<div class="hud"><span>关卡 <b id="level">1</b></span><span>小鱼干 <b id="fish">0/0</b></span><span>用时 <b id="time">0.0s</b></span><span>最佳 <b id="best">—</b></span></div>
+<div class="hud"><span>关卡 <b id="level">1</b></span><span>小鱼干 <b id="fish">0/0</b></span><span>用时 <b id="time">0.0s</b></span><span>步数 <b id="moves">0</b></span><span>最佳 <b id="best">—</b></span></div>
 <div id="wrap">
   <canvas id="game" width="420" height="420"></canvas>
   <div id="overlay"><h2 id="ovTitle"></h2><p id="ovText"></p><button id="ovBtn">下一关</button></div>
@@ -39,12 +39,12 @@
   <button class="right" data-dir="1,0">▶</button>
   <button class="down" data-dir="0,1">▼</button>
 </div>
-<div class="hint">键盘方向键 / WASD / 滑动 / 点方向键移动 · 每关迷宫随机生成，机器人越来越快</div>
+<div class="hint">键盘方向键 / WASD / 滑动移动 · P 或空格暂停 · 每关迷宫随机生成，机器人越来越快</div>
 <script>
 "use strict";
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
-let level=1,grid=[],cols=0,rows=0,cell=0,cat=null,fish=[],bots=[],startT=0,elapsed=0,playing=false,totalFish=0,gotFish=0;
+let level=1,grid=[],cols=0,rows=0,cell=0,cat=null,fish=[],bots=[],startT=0,elapsed=0,playing=false,totalFish=0,gotFish=0,moves=0,paused=false,pauseStart=0;
 const bestKey='fishMazeBest';
 
 // Recursive-backtracker maze. Cells store walls [N,E,S,W].
@@ -87,14 +87,14 @@ function startLevel(lv){
   }
   $('level').textContent=lv;updateFishHud();
   $('overlay').classList.remove('show');
-  startT=performance.now();elapsed=0;playing=true;
+  startT=performance.now();elapsed=0;moves=0;paused=false;$('moves').textContent=0;playing=true;
 }
 function updateFishHud(){$('fish').textContent=gotFish+'/'+totalFish;}
 function moveCat(dx,dy){
-  if(!playing)return;
+  if(!playing||paused)return;
   if(dx)cat.face=dx;
   if(!open(cat.x,cat.y,dx,dy))return;
-  cat.x+=dx;cat.y+=dy;
+  cat.x+=dx;cat.y+=dy;moves++;$('moves').textContent=moves;
   for(const f of fish)if(!f.eaten&&f.x===cat.x&&f.y===cat.y){f.eaten=true;gotFish++;updateFishHud();}
   if(gotFish===totalFish)win();
   checkCatch();
@@ -109,7 +109,7 @@ function win(){
   if(!best||t<best){localStorage.setItem(bestKey+level,t.toFixed(1));record='🏆 新纪录！';}
   showBest();
   $('ovTitle').textContent='🎉 过关啦！';
-  $('ovText').innerHTML=`第 ${level} 关用时 <b>${t.toFixed(1)} 秒</b>，小鱼干全收 ${record}<br>下一关迷宫更大，机器人更快。`;
+  $('ovText').innerHTML=`第 ${level} 关用时 <b>${t.toFixed(1)} 秒</b> · ${moves} 步，小鱼干全收 ${record}<br>下一关迷宫更大，机器人更快。`;
   $('ovBtn').textContent='进入第 '+(level+1)+' 关';
   $('ovBtn').onclick=()=>startLevel(++level);
   $('overlay').classList.add('show');
@@ -184,13 +184,13 @@ function draw(now){
 let last=performance.now();
 function loop(now){
   const dt=Math.min(100,now-last);last=now;
-  if(playing){elapsed=now-startT;$('time').textContent=(elapsed/1000).toFixed(1)+'s';stepBots(dt);}
+  if(playing&&!paused){elapsed=now-startT;$('time').textContent=(elapsed/1000).toFixed(1)+'s';stepBots(dt);}
   draw(now);
   requestAnimationFrame(loop);
 }
 // input
 const KEYS={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
-addEventListener('keydown',e=>{const d=KEYS[e.code];if(d){e.preventDefault();moveCat(d[0],d[1]);}});
+addEventListener('keydown',e=>{if(e.code==='KeyP'||e.code==='Space'){e.preventDefault();if(playing){paused=!paused;if(paused)pauseStart=performance.now();else startT+=performance.now()-pauseStart;$('time').textContent=paused?'暂停':(elapsed/1000).toFixed(1)+'s';}return;}const d=KEYS[e.code];if(d){e.preventDefault();moveCat(d[0],d[1]);}});
 document.querySelectorAll('.pad button').forEach(b=>{
   const[dx,dy]=b.dataset.dir.split(',').map(Number);
   b.addEventListener('pointerdown',e=>{e.preventDefault();moveCat(dx,dy);});
