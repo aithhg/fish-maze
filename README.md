@@ -15,3 +15,5 @@
 2. 接受平台条款：作品与 AI 会话转录的全球永久免版税权利（可商用、可训练、删号后存续）
 3. 公开 GitHub 仓库（建仓/推送前经用户当次确认）+ 完整 AI 会话转录提交
 4. 奖池 $100 / 50 名额 / 第一名 $20；结论维持「能试水，别指望赚钱」
+
+[![make.fun](https://make.fun/badge/best-maze-game-20261212-1200.svg)](https://make.fun/bounty/best-maze-game-20261212-1200) [![rank](https://make.fun/badge/best-maze-game-20261212-1200/aithhg/fish-maze/rank.svg)](https://make.fun/bounty/best-maze-game-20261212-1200) [![reward](https://make.fun/badge/best-maze-game-20261212-1200/aithhg/fish-maze/reward.svg)](https://make.fun/bounty/best-maze-game-20261212-1200)
